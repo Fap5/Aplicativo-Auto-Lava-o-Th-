@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Lavação Th - Gestão & Pagamento</title>
+    <style>
+        :root {
+            --azul-escuro: #004085;
+            --azul-medio: #007bff;
+            --azul-claro: #e7f1ff;
+            --branco: #ffffff;
+            --sucesso: #28a745;
+            --alerta: #ffc107;
+            --perigo: #dc3545;
+            --infinite: #5d2dff; /* Cor aproximada da InfinitePay */
+        }
+
+        body {
+            background-color: var(--azul-claro);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: var(--branco);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        /* PAINEL DE PAGAMENTO */
+        .painel-pagamento {
+            background: linear-gradient(135deg, var(--infinite), #912dff);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .info-pagamento h4 { margin: 0; font-size: 1.1rem; }
+        .info-pagamento p { margin: 5px 0 0; font-size: 0.9rem; opacity: 0.9; }
+
+        .btn-pay {
+            background: var(--branco);
+            color: var(--infinite);
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .btn-pay:hover {
+            background: transparent;
+            color: var(--branco);
+            border-color: var(--branco);
+        }
+
+        h1 { text-align: center; color: var(--azul-escuro); text-transform: uppercase; margin: 20px 0; }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .card { background: var(--azul-medio); color: white; padding: 15px; border-radius: 10px; text-align: center; }
+        .card h3 { margin: 0; font-size: 0.9rem; font-weight: normal; }
+        .card p { margin: 8px 0 0; font-size: 1.5rem; font-weight: bold; }
+
+        .form-area { background: #f8f9fa; padding: 20px; border-radius: 10px; border: 1px solid #ddd; margin-bottom: 30px; }
+        .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+        .input-group { display: flex; flex-direction: column; }
+        label { margin-bottom: 4px; font-weight: bold; font-size: 0.8rem; color: var(--azul-escuro); }
+        input, select { padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+
+        .btn-salvar {
+            grid-column: 1 / -1;
+            padding: 12px;
+            background: var(--azul-escuro);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .table-res { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 900px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: var(--azul-medio); color: white; }
+
+        .badge { padding: 8px 12px; border-radius: 5px; font-size: 0.75rem; font-weight: bold; cursor: pointer; display: inline-block; min-width: 110px; text-align: center;}
+        .pendente { background: var(--alerta); color: #856404; }
+        .concluido { background: var(--sucesso); color: white; }
+        .btn-del { background: var(--perigo); color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="painel-pagamento">
+            <div class="info-pagamento">
+                <h4>Manutenção do Sistema</h4>
+                <p>Próximo vencimento: <strong id="data-vencimento">--/--/----</strong> (Todo Sábado)</p>
+            </div>
+            <a href="https://invoice.infinitepay.io/fabriciodejesus-pj/7hued7bcjX" target="_blank" class="btn-pay">
+                PAGAR VIA PIX (INFINITEPAY)
+            </a>
+        </div>
+
+        <h1>Auto Lavação Th</h1>
+
+        <div class="dashboard">
+            <div class="card"><h3>Faturamento Hoje</h3><p id="totalDia">R$ 0,00</p></div>
+            <div class="card"><h3>Total 6 Dias</h3><p id="totalSemana">R$ 0,00</p></div>
+            <div class="card"><h3>Total 30 Dias</h3><p id="totalMes">R$ 0,00</p></div>
+        </div>
+
+        <div class="form-area">
+            <form id="lavacaoForm">
+                <div class="grid-form">
+                    <div class="input-group"><label>Cliente</label><input type="text" id="cliente" required></div>
+                    <div class="input-group"><label>Telefone</label><input type="text" id="telefone" required></div>
+                    <div class="input-group"><label>Modelo</label><input type="text" id="modelo" required></div>
+                    <div class="input-group"><label>Cor</label><input type="text" id="cor" required></div>
+                    <div class="input-group"><label>Placa</label><input type="text" id="placa" required></div>
+                    <div class="input-group"><label>Data (DD/MM/AAAA)</label><input type="text" id="data" maxlength="10" required></div>
+                    <div class="input-group"><label>Horário</label><input type="time" id="horario" required></div>
+                    <div class="input-group">
+                        <label>Serviço</label>
+                        <select id="servico">
+                            <option value="Dentro e Fora">Dentro e Fora</option>
+                            <option value="Só por Dentro">Só por Dentro</option>
+                            <option value="Só por Fora">Só por Fora</option>
+                        </select>
+                    </div>
+                    <div class="input-group"><label>Valor Total (R$)</label><input type="number" id="valor" step="0.01" required></div>
+                    <button type="submit" class="btn-salvar">CADASTRAR E AGENDAR</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-res">
+            <table id="tabelaDados">
+                <thead>
+                    <tr>
+                        <th>Data/Hora</th>
+                        <th>Veículo</th>
+                        <th>Placa</th>
+                        <th>Cliente</th>
+                        <th>Serviço</th>
+                        <th>Valor</th>
+                        <th>Status</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('lavacaoForm');
+        const tabela = document.querySelector('#tabelaDados tbody');
+
+        // Calcula o próximo sábado para o vencimento
+        function calcularVencimento() {
+            const hoje = new Date();
+            const diaSemana = hoje.getDay();
+            const diasAteSabado = (6 - diaSemana + 7) % 7;
+            const proximoSabado = new Date(hoje);
+            proximoSabado.setDate(hoje.getDate() + (diasAteSabado === 0 ? 7 : diasAteSabado));
+            document.getElementById('data-vencimento').innerText = proximoSabado.toLocaleDateString('pt-BR');
+        }
+
+        // Máscara Data
+        document.getElementById('data').addEventListener('input', function(e) {
+            let x = e.target.value.replace(/\D/g, '').match(/(\d{0,2})(\d{0,2})(\d{0,4})/);
+            e.target.value = !x[2] ? x[1] : x[1] + '/' + x[2] + (x[3] ? '/' + x[3] : '');
+        });
+
+        window.onload = () => {
+            calcularVencimento();
+            carregarDados();
+        };
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const registro = {
+                id: Date.now(),
+                cliente: document.getElementById('cliente').value,
+                telefone: document.getElementById('telefone').value,
+                modelo: document.getElementById('modelo').value,
+                cor: document.getElementById('cor').value,
+                placa: document.getElementById('placa').value.toUpperCase(),
+                data: document.getElementById('data').value,
+                horario: document.getElementById('horario').value,
+                servico: document.getElementById('servico').value,
+                valor: parseFloat(document.getElementById('valor').value),
+                entregue: false
+            };
+            let dados = JSON.parse(localStorage.getItem('lavacao_th_vfinal')) || [];
+            dados.push(registro);
+            localStorage.setItem('lavacao_th_vfinal', JSON.stringify(dados));
+            form.reset();
+            carregarDados();
+        });
+
+        function carregarDados() {
+            tabela.innerHTML = '';
+            const dados = JSON.parse(localStorage.getItem('lavacao_th_vfinal')) || [];
+            let dia = 0, semana = 0, mes = 0;
+            const hoje = new Date().toLocaleDateString('pt-BR');
+
+            dados.forEach(item => {
+                if(item.entregue) {
+                    if(item.data === hoje) dia += item.valor;
+                    semana += item.valor;
+                    mes += item.valor;
+                }
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.data}<br>${item.horario}</td>
+                    <td>${item.modelo}<br><small>${item.cor}</small></td>
+                    <td>${item.placa}</td>
+                    <td>${item.cliente}</td>
+                    <td>${item.servico}</td>
+                    <td>R$ ${item.valor.toFixed(2)}</td>
+                    <td><span class="badge ${item.entregue ? 'concluido' : 'pendente'}" onclick="toggleStatus(${item.id})">${item.entregue ? 'ENTREGUE' : 'PENDENTE'}</span></td>
+                    <td><button class="btn-del" onclick="remover(${item.id})">X</button></td>
+                `;
+                tabela.appendChild(tr);
+            });
+            document.getElementById('totalDia').innerText = `R$ ${dia.toFixed(2)}`;
+            document.getElementById('totalSemana').innerText = `R$ ${semana.toFixed(2)}`;
+            document.getElementById('totalMes').innerText = `R$ ${mes.toFixed(2)}`;
+        }
+
+        function toggleStatus(id) {
+            let dados = JSON.parse(localStorage.getItem('lavacao_th_vfinal'));
+            dados = dados.map(i => i.id === id ? {...i, entregue: !i.entregue} : i);
+            localStorage.setItem('lavacao_th_vfinal', JSON.stringify(dados));
+            carregarDados();
+        }
+
+        function remover(id) {
+            if(confirm('Apagar registro?')) {
+                let dados = JSON.parse(localStorage.getItem('lavacao_th_vfinal'));
+                dados = dados.filter(i => i.id !== id);
+                localStorage.setItem('lavacao_th_vfinal', JSON.stringify(dados));
+                carregarDados();
+            }
+        }
+    </script>
+</body>
+</html>
